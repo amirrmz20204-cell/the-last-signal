@@ -1,0 +1,46 @@
+name: Import source bundle
+
+on:
+  push:
+    paths:
+      - .github/workflows/import-source.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch and verify source bundle
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-delay 5 "https://tmpfiles.org/dl/1798736328.adfdadcd89422c87/wfeJAPRxdymn/source-bundle.tar.gz" -o /tmp/source-bundle.tar.gz
+          echo "0cd19ea60f4d5683cf81ef3df17106f5494693f9107922d2e70eedca5f50f695  /tmp/source-bundle.tar.gz" | sha256sum -c -
+          tar xzf /tmp/source-bundle.tar.gz -C .
+
+      - name: Commit game source
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Source already up to date"
+          else
+            git commit -m "Import complete game source (engine, 20 levels, Persian UI, audio)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Trigger Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
