@@ -106,7 +106,7 @@ export class PlayerAvatar {
     // Head / hood.
     this.torso.add(this.head);
     this.head.position.set(0, 1.76, 0.01);
-    mesh(new THREE.SphereGeometry(0.18, 18, 14), armor, this.head, 0, 0, 0, 1, 1.08, 1.02);
+    mesh(new THREE.SphereGeometry(0.18, 18, 14), armor, this.head, 0, 0, 0, 1, 1.08, 1.02).castShadow = true;
     mesh(new THREE.BoxGeometry(0.235, 0.105, 0.13), dark, this.head, 0, 0.0, 0.125);
     mesh(new THREE.BoxGeometry(0.2, 0.052, 0.03), visor, this.head, 0, 0.005, 0.198);
     mesh(new THREE.BoxGeometry(0.24, 0.03, 0.06), trim, this.head, 0, 0.09, 0.15);
